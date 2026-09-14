@@ -1,0 +1,31 @@
+.DS_Store
+._*
+__MACOSX/
+
+# Local builds, diagnostics, and Xcode user state
+work/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+*.xcarchive/
+*.app/
+*.ipa
+*.dSYM/
+*.zip
+__pycache__/
+*.pyc
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.keychain*

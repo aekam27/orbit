@@ -1,0 +1,518 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		09F5524345EB26FB6A1AD5A8 /* FocusSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D953D0AEB54D9DCAE5BEA19 /* FocusSession.swift */; };
+		0AA3FB3DF5E3631CE8AF4874 /* VentureLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = D04920FD03A4B50ED48889D1 /* VentureLab.swift */; };
+		1A164203BA338AB3164B6A37 /* MusicDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA64779B4E7DE1801B38517 /* MusicDesk.swift */; };
+		2E0BF4F5E4FC0BBF0D256EFB /* VentureDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFDDDF248B1A745415BB2F8A /* VentureDesk.swift */; };
+		2FE41587DB44D784ABCC2F30 /* HeadControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3CC27CC5A9083A141B6C8C7 /* HeadControlPanel.swift */; };
+		37526407B1EECCBDF4E05EDF /* MusicShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = B760D87CA19977FDB292F96D /* MusicShelf.swift */; };
+		7B61C8DE4D34A463B0394178 /* SessionClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDEF089F2243A547BE076448 /* SessionClock.swift */; };
+		AEA3DFDDFDCC1C91FAD1E246 /* OrbitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092131A1755DA87F37EE3D29 /* OrbitView.swift */; };
+		B2FE2C62736A330E1A1938FA /* StudioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85977C9C1799C58FCAF1908C /* StudioTheme.swift */; };
+		C0BC95029586B3FBB9B29D4A /* OrbitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFAA53066E70B7AA6CD3986 /* OrbitApp.swift */; };
+		C2A5E2D970D2FBF60E164931 /* MacAudioRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC8D710B0764CB183415729B /* MacAudioRoute.swift */; };
+		C59126D4040665EE1A6A00EE /* Audio in Resources */ = {isa = PBXBuildFile; fileRef = 92B091626BD8510DB7882E09 /* Audio */; };
+		C68DE2B0F1B6943F857E904F /* ParallelDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8311A3FDEF48947869DE4F27 /* ParallelDesk.swift */; };
+		CA3171DBCF791FAA320468DC /* OrbitUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E491701C4B908D3C94CD059 /* OrbitUITests.swift */; };
+		DB07B26C8669C8CB1E4E26C2 /* HeadMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A39E92B5F6A76DBDDE8297 /* HeadMotion.swift */; };
+		DBA87816C4276E85BE2FF6FE /* ThoughtVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 395A3CA92ED77385A5919BAD /* ThoughtVault.swift */; };
+		E69EF91D21DA4E8149E2BE79 /* OrbitMacView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9AEF1100FA92306BF95EFB3 /* OrbitMacView.swift */; };
+		EBA5EA6D0ABFE36D9C7BA706 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2991646C525F83A7ACBDF8A4 /* Assets.xcassets */; };
+		EF98547FF753427FD389886C /* ParallelYou.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBC8BEAE904A4CE14C285881 /* ParallelYou.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		506E17A96F853FA73105BB02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A57824173AF238C16E5DFDB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B87EF018B641D85E34ED2D32;
+			remoteInfo = Orbit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		092131A1755DA87F37EE3D29 /* OrbitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitView.swift; sourceTree = "<group>"; };
+		1E491701C4B908D3C94CD059 /* OrbitUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitUITests.swift; sourceTree = "<group>"; };
+		2991646C525F83A7ACBDF8A4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		395A3CA92ED77385A5919BAD /* ThoughtVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtVault.swift; sourceTree = "<group>"; };
+		3EA64779B4E7DE1801B38517 /* MusicDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicDesk.swift; sourceTree = "<group>"; };
+		4D953D0AEB54D9DCAE5BEA19 /* FocusSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSession.swift; sourceTree = "<group>"; };
+		8311A3FDEF48947869DE4F27 /* ParallelDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelDesk.swift; sourceTree = "<group>"; };
+		85977C9C1799C58FCAF1908C /* StudioTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioTheme.swift; sourceTree = "<group>"; };
+		92B091626BD8510DB7882E09 /* Audio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Audio; path = Sources/Audio; sourceTree = SOURCE_ROOT; };
+		93E43D9E19F5EF7D480B0771 /* Orbit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Orbit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A3CC27CC5A9083A141B6C8C7 /* HeadControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadControlPanel.swift; sourceTree = "<group>"; };
+		ADFAA53066E70B7AA6CD3986 /* OrbitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitApp.swift; sourceTree = "<group>"; };
+		B74C6BC763E00FD91024D63A /* OrbitUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OrbitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B760D87CA19977FDB292F96D /* MusicShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicShelf.swift; sourceTree = "<group>"; };
+		B9AEF1100FA92306BF95EFB3 /* OrbitMacView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitMacView.swift; sourceTree = "<group>"; };
+		D04920FD03A4B50ED48889D1 /* VentureLab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VentureLab.swift; sourceTree = "<group>"; };
+		E1A39E92B5F6A76DBDDE8297 /* HeadMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadMotion.swift; sourceTree = "<group>"; };
+		EBC8BEAE904A4CE14C285881 /* ParallelYou.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelYou.swift; sourceTree = "<group>"; };
+		EDEF089F2243A547BE076448 /* SessionClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionClock.swift; sourceTree = "<group>"; };
+		FC8D710B0764CB183415729B /* MacAudioRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAudioRoute.swift; sourceTree = "<group>"; };
+		FFDDDF248B1A745415BB2F8A /* VentureDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VentureDesk.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		B307547D1ABD752BE02491B9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				93E43D9E19F5EF7D480B0771 /* Orbit.app */,
+				B74C6BC763E00FD91024D63A /* OrbitUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C5F01767FDAE31EE06DFF523 = {
+			isa = PBXGroup;
+			children = (
+				92B091626BD8510DB7882E09 /* Audio */,
+				F6EA44E3906E7E57A07F6BC5 /* OrbitUITests */,
+				D0DC853F0023AB4D57FBEFC2 /* Sources */,
+				B307547D1ABD752BE02491B9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D0DC853F0023AB4D57FBEFC2 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				2991646C525F83A7ACBDF8A4 /* Assets.xcassets */,
+				4D953D0AEB54D9DCAE5BEA19 /* FocusSession.swift */,
+				A3CC27CC5A9083A141B6C8C7 /* HeadControlPanel.swift */,
+				E1A39E92B5F6A76DBDDE8297 /* HeadMotion.swift */,
+				FC8D710B0764CB183415729B /* MacAudioRoute.swift */,
+				3EA64779B4E7DE1801B38517 /* MusicDesk.swift */,
+				B760D87CA19977FDB292F96D /* MusicShelf.swift */,
+				ADFAA53066E70B7AA6CD3986 /* OrbitApp.swift */,
+				B9AEF1100FA92306BF95EFB3 /* OrbitMacView.swift */,
+				092131A1755DA87F37EE3D29 /* OrbitView.swift */,
+				8311A3FDEF48947869DE4F27 /* ParallelDesk.swift */,
+				EBC8BEAE904A4CE14C285881 /* ParallelYou.swift */,
+				EDEF089F2243A547BE076448 /* SessionClock.swift */,
+				85977C9C1799C58FCAF1908C /* StudioTheme.swift */,
+				395A3CA92ED77385A5919BAD /* ThoughtVault.swift */,
+				FFDDDF248B1A745415BB2F8A /* VentureDesk.swift */,
+				D04920FD03A4B50ED48889D1 /* VentureLab.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F6EA44E3906E7E57A07F6BC5 /* OrbitUITests */ = {
+			isa = PBXGroup;
+			children = (
+				1E491701C4B908D3C94CD059 /* OrbitUITests.swift */,
+			);
+			path = OrbitUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		60C563C8337C0BB1E97DDB59 /* OrbitUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70326219EB34E5A4602DD84C /* Build configuration list for PBXNativeTarget "OrbitUITests" */;
+			buildPhases = (
+				8DD5A38E4BFE346562A7C4BC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9C481ADFABFF06D7A3D74BAC /* PBXTargetDependency */,
+			);
+			name = OrbitUITests;
+			packageProductDependencies = (
+			);
+			productName = OrbitUITests;
+			productReference = B74C6BC763E00FD91024D63A /* OrbitUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B87EF018B641D85E34ED2D32 /* Orbit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1ED43C45F010E6E18A4680AC /* Build configuration list for PBXNativeTarget "Orbit" */;
+			buildPhases = (
+				1A83EACBC247740EBC0E6135 /* Sources */,
+				744EABC5C142532226634E12 /* Resources */,
+				17FDDE50FB35EA0E3306F5F0 /* Verify bundled soundscapes */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Orbit;
+			packageProductDependencies = (
+			);
+			productName = Orbit;
+			productReference = 93E43D9E19F5EF7D480B0771 /* Orbit.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0A57824173AF238C16E5DFDB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					60C563C8337C0BB1E97DDB59 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+						TestTargetID = B87EF018B641D85E34ED2D32;
+					};
+					B87EF018B641D85E34ED2D32 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3B09B19ED5B1850084012594 /* Build configuration list for PBXProject "Orbit" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C5F01767FDAE31EE06DFF523;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B307547D1ABD752BE02491B9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B87EF018B641D85E34ED2D32 /* Orbit */,
+				60C563C8337C0BB1E97DDB59 /* OrbitUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		744EABC5C142532226634E12 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBA5EA6D0ABFE36D9C7BA706 /* Assets.xcassets in Resources */,
+				C59126D4040665EE1A6A00EE /* Audio in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		17FDDE50FB35EA0E3306F5F0 /* Verify bundled soundscapes */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Audio/brown.wav",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Audio/rain.wav",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Audio/ocean.wav",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Audio/chime.wav",
+			);
+			name = "Verify bundled soundscapes";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "for orbit_sound in brown rain ocean chime; do\n  if ! test -s \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Audio/$orbit_sound.wav\"; then\n    echo \"error: Orbit is missing bundled Audio/$orbit_sound.wav\"\n    exit 1\n  fi\ndone\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1A83EACBC247740EBC0E6135 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09F5524345EB26FB6A1AD5A8 /* FocusSession.swift in Sources */,
+				2FE41587DB44D784ABCC2F30 /* HeadControlPanel.swift in Sources */,
+				DB07B26C8669C8CB1E4E26C2 /* HeadMotion.swift in Sources */,
+				C2A5E2D970D2FBF60E164931 /* MacAudioRoute.swift in Sources */,
+				1A164203BA338AB3164B6A37 /* MusicDesk.swift in Sources */,
+				37526407B1EECCBDF4E05EDF /* MusicShelf.swift in Sources */,
+				C0BC95029586B3FBB9B29D4A /* OrbitApp.swift in Sources */,
+				E69EF91D21DA4E8149E2BE79 /* OrbitMacView.swift in Sources */,
+				AEA3DFDDFDCC1C91FAD1E246 /* OrbitView.swift in Sources */,
+				C68DE2B0F1B6943F857E904F /* ParallelDesk.swift in Sources */,
+				EF98547FF753427FD389886C /* ParallelYou.swift in Sources */,
+				7B61C8DE4D34A463B0394178 /* SessionClock.swift in Sources */,
+				B2FE2C62736A330E1A1938FA /* StudioTheme.swift in Sources */,
+				DBA87816C4276E85BE2FF6FE /* ThoughtVault.swift in Sources */,
+				2E0BF4F5E4FC0BBF0D256EFB /* VentureDesk.swift in Sources */,
+				0AA3FB3DF5E3631CE8AF4874 /* VentureLab.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8DD5A38E4BFE346562A7C4BC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA3171DBCF791FAA320468DC /* OrbitUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9C481ADFABFF06D7A3D74BAC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B87EF018B641D85E34ED2D32 /* Orbit */;
+			targetProxy = 506E17A96F853FA73105BB02 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1C3F5A8A5772DFD0CD0785E5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Sources/Orbit.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 4;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				INFOPLIST_FILE = Sources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.orbit.thoughtdesk.personal;
+				PRODUCT_NAME = Orbit;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = 6;
+			};
+			name = Release;
+		};
+		58C4C1DF9D487759A4FB7D08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		73F0DFF75D6E8A438E59D6FA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Sources/Orbit.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 4;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				INFOPLIST_FILE = Sources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.orbit.thoughtdesk.personal;
+				PRODUCT_NAME = Orbit;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = 6;
+			};
+			name = Debug;
+		};
+		CA1090AFD6418AF179169ECF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.orbit.thoughtdesk.personal.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Orbit;
+			};
+			name = Release;
+		};
+		FBFF5D8A6298BD9025349208 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FE2C67ABC00F97626F71D836 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.orbit.thoughtdesk.personal.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Orbit;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1ED43C45F010E6E18A4680AC /* Build configuration list for PBXNativeTarget "Orbit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				73F0DFF75D6E8A438E59D6FA /* Debug */,
+				1C3F5A8A5772DFD0CD0785E5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3B09B19ED5B1850084012594 /* Build configuration list for PBXProject "Orbit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBFF5D8A6298BD9025349208 /* Debug */,
+				58C4C1DF9D487759A4FB7D08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		70326219EB34E5A4602DD84C /* Build configuration list for PBXNativeTarget "OrbitUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FE2C67ABC00F97626F71D836 /* Debug */,
+				CA1090AFD6418AF179169ECF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0A57824173AF238C16E5DFDB /* Project object */;
+}
