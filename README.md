@@ -1,63 +1,56 @@
 # Orbit
 
-A personal audio studio for iPhone, iPad, and Mac Catalyst. Built with SwiftUI for iOS 17 and later, with a shared silver, ink, and cobalt interface.
+A personal audio studio for iPhone, iPad and Mac. Capture a thought, hear it again and set aside time to work on it.
 
-## Features
+**[Download Orbit 1.4.0 for Apple silicon](https://github.com/aekam27/orbit/releases/download/v1.4.0/Orbit-1.4.0-macOS-arm64.dmg)** · [Release and checksum](https://github.com/aekam27/orbit/releases/tag/v1.4.0) · [Verification guide](Tests/README.md)
 
-- **Thought desk:** typed or recorded thoughts organized into Ideas, Now, and Later, with local storage and playback.
-- **Head controls:** compatible AirPods motion selects a pocket; a deliberate nod replays its latest thought. Adjustable 6–30° turn threshold, calibration, live readings, and direction controls. Gestures never start recording.
-- **Drift:** offline brown noise, rain, and ocean focus sessions with a finite duration, headphone routing checks, and a three-second sound test.
-- **Song Sprint:** select a playlist from your Music library and queue 3, 5, or 8 songs. Playlists remain unchanged. Keep Orbit open during the sprint; streaming needs a working Music account and connection.
-- **Parallel You:** an optional OpenAI request turns a typed thought into a possibility, a small action, and a skeptical check.
-- **Venture Lab:** optional AI business experiments, a founder/buyer rehearsal, a seven-day test, saved evidence, history, and exports. Suggestions are untested hypotheses, with no income guarantees.
+## Install on Mac
 
-## Build and run
+The standalone download targets macOS 14 or later on Apple silicon. Open the disk image, drag Orbit to Applications, eject the image and open the copied app. The download is ad-hoc signed and has no Apple notarization. macOS may block it. You can also build from source using your own Apple development team.
 
-Use Xcode compatible with your Mac's installed macOS; see [Apple's requirements](https://developer.apple.com/xcode/system-requirements). This repository includes the generated Xcode project and all required sound and icon assets.
+The public edition has a separate library from the original personal build. Existing users who want to keep their library and Keychain connection should update using the same signing team and bundle identifier. Keep the old app until you have verified your data. The public app keeps an optional API key in memory until you quit.
 
-1. Open `Orbit.xcodeproj` in Xcode and select the **Orbit** scheme.
-2. Under the Orbit target's **Signing & Capabilities**, select your development team and automatic signing. Change the bundle identifier if needed for your account.
-3. Choose **My Mac (Mac Catalyst)**, an iPhone simulator, or your connected iPhone as the destination, then Run.
+## Five workspaces
 
-Physical iPhone installation requires Apple-account signing, a provisioning profile, a trusted device, and Developer Mode when requested. An unsigned archive is not installable.
+- **Thought desk** keeps text and voice notes in Ideas, Now and Later. Use the controls below a Mac note or open its menu on iOS to edit the text, rename a recording, move it between pockets, share it or delete it. Moves preserve the original date and audio. Only the Record button starts recording.
+- **Drift** plays a timed session of deep noise, soft rain or ocean tide with a finishing cue. Try the three-second sound check first. Interruptions and output changes can pause the session. Resume when you’re ready.
+- **Song Sprint** queues 3, 5 or 8 unique songs from a Music playlist. Orbit shows how many songs qualify and your position in the current queue. It leaves playlists unchanged. Keep Orbit open during playback. Subscription tracks may need a connection.
+- **Parallel You** turns a piece of writing into a possibility, a next step and a skeptical check.
+- **Venture Lab** helps you design a seven-day experiment, rehearse a buyer conversation and record evidence. Generated ideas are hypotheses to test.
 
-To compile without signing:
+### Listening with headphones
+
+Select your headphones as the system output. For Bluetooth, confirm the named device only if you’re wearing those headphones. Use **Check Bluetooth output** on Mac, or open Drift or Head movement settings on iPhone and iPad. Orbit asks again after an output change, disconnect or relaunch. Mixed and unsupported outputs stay blocked. This applies to Drift and hands-free playback. A deliberate tap on a thought can play it through speakers.
+
+With compatible AirPods, face forward, enable head controls and wait for calibration. Turn and hold to select a pocket, then nod to replay its latest thought. Use Head movement settings for 6°, 12° and 30° presets, fine adjustment, live readings and direction reversal.
+
+## Build from source
+
+Open `Orbit.xcodeproj` in a recent Xcode with the iOS SDK. Choose the **Orbit** scheme. Select your team under Signing & Capabilities for a Mac Catalyst or physical iOS build. Choose My Mac (Mac Catalyst), an iPhone or an iPad and run. The iOS deployment target is 17.0. A physical device needs a matching development profile and may require Developer Mode. The GitHub download is for Mac only.
+
+To build and check the public disk image on an Apple silicon Mac with Xcode selected, run the following from the repository root.
 
 ```sh
-xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath work/build-mac CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath work/build-simulator CODE_SIGNING_ALLOWED=NO build
+python3 Scripts/package_mac.py
+cd work/dist
+shasum -a 256 -c Orbit-1.4.0-macOS-arm64.dmg.sha256
 ```
 
-The reproducible project definition is `project.yml`. After changing it, regenerate with XcodeGen 2.40 or later:
+The packaging script signs the sandboxed app locally, mounts the disk image, copies the app out, ejects the image and runs offline checks on the copy. No Apple account is needed for this build. For development, the checked-in project is generated from `project.yml`. Run `xcodegen generate` with XcodeGen 2.40 or later after changing that file or adding source files.
 
-```sh
-xcodegen generate
-```
+## Privacy
 
-## First use
+Thoughts, recordings, preferences and Lab history live on the device. There is no automatic Mac or iPhone sync. Orbit requests microphone, motion and Music access when you choose the corresponding feature. Music library access uses MediaPlayer.
 
-- Connect and wear compatible AirPods, face forward, then explicitly enable head controls. The default turn angle is 12°. Use the sliders button on Thought desk for sensitivity, recentering, and diagnostics.
-- In Drift, select headphones as the audio output, set the volume, and use **Test headphone sound · 3 seconds** before starting a session.
-- In Music, choose **Connect Apple Music**, allow library access, and select a playlist. If the library is empty, add or sync a playlist in Music and refresh Orbit. Library access uses MediaPlayer and does not require a MusicKit token service.
-- AI is optional. Enter your own OpenAI API key in the app's private key field. API usage is billed separately from a ChatGPT subscription.
+The AI tools are optional. Development-signed builds keep your key in the device’s Keychain. The standalone download forgets it on quit. Only explicit generation requests send the selected text or Lab profile and constraints to OpenAI. Recordings, music and evidence notes stay out of those requests. Requests set `store: false`. This does not promise zero server retention. API usage is billed separately from ChatGPT.
 
-## Data
+## Tests and assets
 
-Thoughts, recordings, and Venture Lab history/evidence are stored locally. The API key is stored in the device's Keychain. Only explicit AI requests send the selected text or the Lab's profile and constraints to OpenAI; audio recordings and the music library are not uploaded. Requests use `store: false`, which does not promise zero server retention. There is no automatic Mac/iPhone sync.
+Run `Scripts/check.sh` for the offline suites. See the [test guide](Tests/README.md) for UI, audio, device and packaging checks. The [release verification record](VERIFICATION.md) lists coverage and remaining hardware checks.
 
-## Tests and current status
-
-Version **1.3.0 (build 4)** compiles for signed Mac Catalyst, the iPhone simulator, and an unsigned iPhone Release archive. Head-gesture, Music, and bundled-audio regression checks pass. Simulator UI checks cover navigation, note persistence, Drift's headphone gate/sound-test control, saved sensitivity, and AI setup/keyboard flows. See [Tests/README.md](Tests/README.md) for reproducible commands and the distinction between offline checks and actual device validation.
-
-The simulator cannot verify actual AirPods direction, physical audio routing, subscribed Music playback, or live AI responses. Those checks require the corresponding device/account. No paid AI request was used in automated testing.
-
-## Asset generation
-
-The assets are committed and need no generation step to build. The original procedural generators are included for reproducibility. Run from the repository root; they write to the ignored `work/generated` folder by default:
+Icons and sounds are included. The original generators write to the ignored `work/generated` directory by default. Review their output before replacing committed assets.
 
 ```sh
 python3 Scripts/generate_audio.py
 xcrun swift Scripts/generate_icon.swift
 ```
-
-Pass an output directory to the audio generator or an output PNG path to the icon generator to choose another location. Review generated files before replacing the committed assets.

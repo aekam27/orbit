@@ -263,9 +263,39 @@ enum ParallelAPI {
     }
 }
 
+#if ORBIT_PORTABLE && targetEnvironment(macCatalyst)
+/// The ad-hoc download has no provisioned Keychain group. Keep the key in
+/// process memory for the current launch only, including across Mac windows.
+@MainActor
+enum ParallelKeychain {
+    static let storageDescription = "Orbit keeps your key in memory until you quit the app. You’ll need to enter it again next time."
+    static let saveTitle = "Use until I quit"
+    private static var sessionKey: String?
+
+    static func containsKey() throws -> Bool { sessionKey != nil }
+    static func read() throws -> String? { sessionKey }
+    static func save(_ key: String) throws { sessionKey = key }
+    static func delete() throws { sessionKey = nil }
+
+    static func selfCheck() -> String {
+        guard sessionKey == nil else { return "FAIL unexpected stored session" }
+        defer { sessionKey = nil }
+        do {
+            let sentinel = UUID().uuidString
+            try save(sentinel)
+            guard try containsKey(), try read() == sentinel else { return "FAIL session key read" }
+            try delete()
+            guard try !containsKey(), try read() == nil else { return "FAIL session key removal" }
+            return "PASS session-only storage, read and removal"
+        } catch { return "FAIL session-only storage" }
+    }
+}
+#else
 /// A personal BYOK app: no embedded credential, shared keychain group, iCloud
 /// synchronizing, defaults storage, or migration to other devices.
 enum ParallelKeychain {
+    static let storageDescription = "Your key is kept in this Mac’s Keychain."
+    static let saveTitle = "Save to Keychain"
     private static var query: [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
@@ -276,7 +306,6 @@ enum ParallelKeychain {
         ]
     }
 
-    #if DEBUG
     /// Exercises the installed app's exact keychain policy without touching any
     /// credential. Every operation is confined to this diagnostic's UUID account.
     static func selfCheck() -> String {
@@ -309,7 +338,6 @@ enum ParallelKeychain {
         }
         return "PASS add=\(added) read=\(read) delete=\(deleted) absent=\(absent)"
     }
-    #endif
 
     static func containsKey() throws -> Bool {
         var lookup = query
@@ -356,6 +384,7 @@ enum ParallelKeychain {
         }
     }
 }
+#endif
 
 final class ParallelNoRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, task: URLSessionTask,

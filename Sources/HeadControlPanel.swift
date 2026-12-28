@@ -13,6 +13,7 @@ struct HeadControlPanel: View {
                         .font(.system(size: 29, weight: .semibold)).tracking(-0.8)
                     Text("Face forward, enable motion, and pause for a moment. Then turn left or right and hold briefly.")
                         .font(.subheadline).foregroundStyle(Studio.mute)
+                    HeadphoneConfirmation()
                     movementMeter
                     Text(motion.status).font(.subheadline).foregroundStyle(Studio.blue)
                         .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("headMotionStatus")
@@ -35,8 +36,16 @@ struct HeadControlPanel: View {
                     }
                     Slider(value: $motion.turnThresholdDegrees, in: 6...30, step: 1)
                         .accessibilityLabel("Turn angle to switch pockets").accessibilityIdentifier("headTurnThreshold")
-                    HStack { Text("Small movement · 6°"); Spacer(); Text("Deliberate turn · 30°") }
-                        .font(.caption).foregroundStyle(Studio.mute)
+                    HStack {
+                        Button("Small · 6°") { motion.turnThresholdDegrees = 6 }
+                            .accessibilityIdentifier("gentleAngle")
+                        Spacer()
+                        Button("Default · 12°") { motion.turnThresholdDegrees = 12 }
+                            .accessibilityIdentifier("defaultAngle")
+                        Spacer()
+                        Button("Wide · 30°") { motion.turnThresholdDegrees = 30 }
+                            .accessibilityIdentifier("wideAngle")
+                    }.font(.caption.weight(.medium)).buttonStyle(.bordered)
                     Text("Lower the angle if you stay in Now. A nod replays the latest thought in the selected pocket.")
                         .font(.footnote).foregroundStyle(Studio.mute)
                     Toggle("Reverse left and right", isOn: $motion.reverseTurns).accessibilityIdentifier("reverseHeadTurns")
@@ -87,5 +96,23 @@ struct HeadControlPanel: View {
             }.font(.system(size: 15, weight: .medium, design: .monospaced)).monospacedDigit()
                 .accessibilityIdentifier("headLiveAngles")
         }.padding(20).background(Studio.panel, in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+struct HeadphoneConfirmation: View {
+    @EnvironmentObject private var focus: FocusSession
+
+    var body: some View {
+        if let request = focus.headphoneRequest {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(request.name, systemImage: "headphones").font(.headline)
+                Text("Only confirm if you’re wearing these headphones. Drift and hands-free playback will use this output until it disconnects or changes.")
+                    .font(.subheadline).foregroundStyle(Studio.mute).fixedSize(horizontal: false, vertical: true)
+                Button("These are my headphones") { focus.confirmHeadphones(request) }
+                    .buttonStyle(.bordered).accessibilityIdentifier("confirmBluetoothHeadphones")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16).background(Studio.panel, in: RoundedRectangle(cornerRadius: 8))
+        }
     }
 }

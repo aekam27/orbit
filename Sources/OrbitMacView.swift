@@ -22,10 +22,12 @@ struct OrbitMacView: View {
     @State private var showKey = false
     @State private var showHelp = false
     @State private var showHeadSettings = false
+    @State private var showOutput = false
     @State private var draft = ""
     @State private var keyDraft = ""
     @State private var keyError: String?
     @State private var pendingDelete: Thought?
+    @State private var editing: Thought?
     @State private var savedPerspectives = false
     @State private var audioActionID = UUID()
     @State private var musicPlaybackTask: Task<Void, Never>?
@@ -70,10 +72,13 @@ struct OrbitMacView: View {
         .foregroundStyle(Studio.ink)
         .tint(Studio.blue)
         .preferredColorScheme(.light)
+        .sheet(item: $editing) { ThoughtEditor(thought: $0).environmentObject(vault) }
         .sheet(isPresented: $showText) { textSheet }
         .sheet(isPresented: $showKey) { keySheet }
         .sheet(isPresented: $showHelp) { helpSheet }
-        .sheet(isPresented: $showHeadSettings) { HeadControlPanel() }
+        .sheet(isPresented: $showHeadSettings) {
+            HeadControlPanel().environmentObject(motion).environmentObject(vault).environmentObject(focus)
+        }
         .alert("Delete this thought?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })) {
             Button("Delete", role: .destructive) { if let note = pendingDelete { vault.delete(note) }; pendingDelete = nil }
             Button("Cancel", role: .cancel) { pendingDelete = nil }
@@ -141,7 +146,7 @@ struct OrbitMacView: View {
                     Text("\(focus.todayMinutes)").font(.system(size: 36, weight: .light, design: .rounded)).monospacedDigit()
                     Text("focused minutes").font(.system(size: 12)).foregroundStyle(Studio.mute)
                 }
-                Text("\(vault.thoughts.count) thoughts collected").font(.system(size: 13)).foregroundStyle(Studio.mute)
+                Text("\(vault.thoughts.count) \(vault.thoughts.count == 1 ? "thought" : "thoughts") collected").font(.system(size: 13)).foregroundStyle(Studio.mute)
                 Button { showHelp = true } label: {
                     HStack { Text("A field guide to Orbit"); Spacer(); Image(systemName: "arrow.up.right") }.font(.system(size: 12, weight: .medium))
                 }.buttonStyle(.plain).padding(.top, 17).accessibilityLabel("How Orbit works")
@@ -160,11 +165,23 @@ struct OrbitMacView: View {
             }
             Spacer()
             HStack(spacing: 8) {
-                Image(systemName: "headphones").font(.system(size: 15))
-                Text(focus.headphonesConnected ? focus.routeName : "Ready for your headphones").font(.system(size: 12, weight: .medium)).lineLimit(1)
+                if focus.headphoneRequest != nil {
+                    Button { showOutput = true } label: {
+                        Label("Check Bluetooth output", systemImage: "headphones").font(.system(size: 12, weight: .semibold))
+                    }.buttonStyle(.plain).foregroundStyle(Studio.blue)
+                        .accessibilityIdentifier("checkBluetoothOutput")
+                        .popover(isPresented: $showOutput) {
+                            // Catalyst can host a popover outside the window's SwiftUI environment.
+                            HeadphoneConfirmation().environmentObject(focus).frame(width: 320)
+                        }
+                } else {
+                    Image(systemName: "headphones").font(.system(size: 15))
+                    Text(focus.headphonesConnected ? focus.routeName : "Ready for your headphones").font(.system(size: 12, weight: .medium)).lineLimit(1)
+                }
             }.foregroundStyle(Studio.mute).padding(.horizontal, 12).padding(.vertical, 9)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Studio.line))
         }.padding(.horizontal, 30).frame(height: 106)
+            .onChange(of: focus.headphoneRequest) { _, _ in showOutput = false }
     }
 
     private var desk: some View {
@@ -299,16 +316,8 @@ struct OrbitMacView: View {
                                         Text(note.title).font(.system(size: 14, weight: .medium)).lineSpacing(3).multilineTextAlignment(.leading).lineLimit(5)
                                     }.frame(maxWidth: .infinity, alignment: .leading)
                                 }.buttonStyle(.plain).accessibilityLabel("Play \(note.title)")
-                                Menu {
-                                    if note.audioFilename == nil {
-                                        Button("Explore with Parallel You") { parallel.input = note.title; page = .parallel }
-                                        ShareLink(item: note.title) { Text("Share thought") }
-                                    } else if let url = vault.fileURL(for: note) { ShareLink(item: url) { Text("Share recording") } }
-                                    Button("Delete thought", role: .destructive) { pendingDelete = note }
-                                } label: { Image(systemName: "ellipsis").frame(width: 22, height: 24) }.accessibilityLabel("Options for \(note.title)")
                             }
-                            Text(note.createdAt.formatted(date: .abbreviated, time: .shortened) + (note.audioFilename == nil ? "" : " · \(Int(note.duration))s"))
-                                .font(.system(size: 10, design: .monospaced)).foregroundStyle(Studio.mute)
+                            thoughtActions(note)
                         }.padding(.vertical, 21)
                         Rectangle().fill(Studio.line).frame(height: 1)
                     }
@@ -333,6 +342,37 @@ struct OrbitMacView: View {
                 else { Image(systemName: "lock").font(.system(size: 10)) }
             }.foregroundStyle(Studio.mute).padding(.top, 10)
         }.padding(25).background(Studio.panel)
+    }
+
+    private func thoughtActions(_ note: Thought) -> some View {
+        HStack(spacing: 6) {
+            Text(note.createdAt.formatted(date: .abbreviated, time: .shortened) + (note.audioFilename == nil ? "" : " · \(Int(note.duration))s"))
+                .font(.system(size: 10, design: .monospaced))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button {
+                audioActionID = UUID()
+                motion.stop()
+                vault.stopPlayback()
+                vault.dismissStatus()
+                editing = note
+            } label: { Image(systemName: "pencil").frame(width: 26, height: 28) }
+            .disabled(vault.isRecording).help("Edit or move").accessibilityLabel("Edit \(note.title)")
+            if note.audioFilename == nil {
+                Button { parallel.input = note.title; page = .parallel } label: {
+                    Image(systemName: "arrow.triangle.branch").frame(width: 26, height: 28)
+                }.help("Explore with Parallel You").accessibilityLabel("Explore \(note.title) with Parallel You")
+                ShareLink(item: note.title) { Image(systemName: "square.and.arrow.up").frame(width: 26, height: 28) }
+                    .help("Share thought").accessibilityLabel("Share \(note.title)")
+            } else if let url = vault.fileURL(for: note) {
+                ShareLink(item: url) { Image(systemName: "square.and.arrow.up").frame(width: 26, height: 28) }
+                    .help("Share recording").accessibilityLabel("Share \(note.title)")
+            }
+            Button(role: .destructive) { pendingDelete = note } label: {
+                Image(systemName: "trash").frame(width: 26, height: 28)
+            }.help("Delete thought").accessibilityLabel("Delete \(note.title)")
+        }
+        .buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(Studio.mute)
     }
 
     private var drift: some View {
@@ -398,8 +438,13 @@ struct OrbitMacView: View {
                         .font(.system(size: 12, weight: .medium)).frame(minHeight: 34)
                 }.buttonStyle(.bordered).accessibilityIdentifier("testHeadphoneSound")
                 Spacer()
-                Text("Headphones on. The sound continues while your screen is locked and pauses if your headphones disconnect.")
-                    .font(.system(size: 13)).lineSpacing(4).foregroundStyle(Studio.mute)
+                if focus.headphoneRequest != nil {
+                    Text("Use Check Bluetooth output to confirm your headphones before starting Drift.")
+                        .font(.system(size: 13)).lineSpacing(4).foregroundStyle(Studio.mute)
+                } else {
+                    Text(focus.headphonesConnected ? "Sound continues while your screen is locked and pauses if your headphones disconnect." : "Connect your headphones and select them as your Mac’s audio output.")
+                        .font(.system(size: 13)).lineSpacing(4).foregroundStyle(Studio.mute)
+                }
             }.padding(30).frame(width: 355).background(Studio.panel)
         }
     }
@@ -448,11 +493,14 @@ struct OrbitMacView: View {
                                 .foregroundStyle(music.trackCount == count ? .white : Studio.ink)
                                 .background(music.trackCount == count ? Studio.ink : Studio.panel, in: RoundedRectangle(cornerRadius: 6))
                         }.buttonStyle(.plain)
+                            .disabled(count > music.availableSongs && music.selectedPlaylistID != nil)
+                            .opacity(count > music.availableSongs && music.selectedPlaylistID != nil ? 0.45 : 1)
                     }
                 }
+                if let hint = music.lengthHint { Text(hint).font(.system(size: 13)).foregroundStyle(Studio.mute) }
                 if !music.currentTitle.isEmpty {
                     VStack(alignment: .leading, spacing: 7) {
-                        mono(music.isPlaying ? "NOW PLAYING" : "PAUSED", color: Studio.blue)
+                        mono((music.isPlaying ? "NOW PLAYING" : "PAUSED") + " · " + music.songProgress.uppercased(), color: Studio.blue)
                         Text(music.currentTitle).font(.system(size: 24, weight: .semibold)).tracking(-0.5)
                         Text(music.currentArtist).font(.system(size: 14)).foregroundStyle(Studio.mute)
                         HStack(spacing: 25) {
@@ -552,14 +600,14 @@ struct OrbitMacView: View {
     private var keySheet: some View {
         VStack(alignment: .leading, spacing: 21) {
             HStack { Text("OpenAI connection").font(.system(size: 26, weight: .semibold)); Spacer(); Button("Done") { keyDraft = ""; showKey = false } }
-            Text("Your key is kept in this Mac’s Keychain. Only a request you start sends your selected text to OpenAI. API billing is separate from your ChatGPT subscription.").font(.system(size: 14)).lineSpacing(4).foregroundStyle(Studio.mute)
+            Text(ParallelKeychain.storageDescription + " Only a request you start sends your selected text to OpenAI. API billing is separate from your ChatGPT subscription.").font(.system(size: 14)).lineSpacing(4).foregroundStyle(Studio.mute)
             SecureField("Paste your OpenAI API key", text: $keyDraft).textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .font(.system(size: 16)).padding(16).background(Studio.paper, in: RoundedRectangle(cornerRadius: 8)).accessibilityIdentifier("apiKeyField")
             if let keyError { Text(keyError).font(.system(size: 13)).foregroundStyle(Studio.orange) }
             HStack {
                 if parallel.hasAPIKey { Button("Remove key", role: .destructive) { parallel.deleteAPIKey(); showKey = false; keyDraft = "" } }
                 Spacer()
-                Button("Save to Keychain") {
+                Button(ParallelKeychain.saveTitle) {
                     do { try parallel.saveAPIKey(keyDraft); keyDraft = ""; showKey = false }
                     catch { keyError = error.localizedDescription }
                 }.buttonStyle(.borderedProminent).disabled(keyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

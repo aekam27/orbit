@@ -12,7 +12,9 @@
 		1A164203BA338AB3164B6A37 /* MusicDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA64779B4E7DE1801B38517 /* MusicDesk.swift */; };
 		2E0BF4F5E4FC0BBF0D256EFB /* VentureDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFDDDF248B1A745415BB2F8A /* VentureDesk.swift */; };
 		2FE41587DB44D784ABCC2F30 /* HeadControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3CC27CC5A9083A141B6C8C7 /* HeadControlPanel.swift */; };
+		363066DDB5FDB47BF9C73FC4 /* ThoughtEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56CBC4203B6CDF3620563284 /* ThoughtEditor.swift */; };
 		37526407B1EECCBDF4E05EDF /* MusicShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = B760D87CA19977FDB292F96D /* MusicShelf.swift */; };
+		6EA5B01C83B721BCDD7E5BFC /* HeadphoneRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92081FBCA7C69D1F3A3DE44F /* HeadphoneRoute.swift */; };
 		7B61C8DE4D34A463B0394178 /* SessionClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDEF089F2243A547BE076448 /* SessionClock.swift */; };
 		AEA3DFDDFDCC1C91FAD1E246 /* OrbitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092131A1755DA87F37EE3D29 /* OrbitView.swift */; };
 		B2FE2C62736A330E1A1938FA /* StudioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85977C9C1799C58FCAF1908C /* StudioTheme.swift */; };
@@ -45,8 +47,10 @@
 		395A3CA92ED77385A5919BAD /* ThoughtVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtVault.swift; sourceTree = "<group>"; };
 		3EA64779B4E7DE1801B38517 /* MusicDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicDesk.swift; sourceTree = "<group>"; };
 		4D953D0AEB54D9DCAE5BEA19 /* FocusSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSession.swift; sourceTree = "<group>"; };
+		56CBC4203B6CDF3620563284 /* ThoughtEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtEditor.swift; sourceTree = "<group>"; };
 		8311A3FDEF48947869DE4F27 /* ParallelDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelDesk.swift; sourceTree = "<group>"; };
 		85977C9C1799C58FCAF1908C /* StudioTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioTheme.swift; sourceTree = "<group>"; };
+		92081FBCA7C69D1F3A3DE44F /* HeadphoneRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadphoneRoute.swift; sourceTree = "<group>"; };
 		92B091626BD8510DB7882E09 /* Audio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Audio; path = Sources/Audio; sourceTree = SOURCE_ROOT; };
 		93E43D9E19F5EF7D480B0771 /* Orbit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Orbit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A3CC27CC5A9083A141B6C8C7 /* HeadControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadControlPanel.swift; sourceTree = "<group>"; };
@@ -89,6 +93,7 @@
 				4D953D0AEB54D9DCAE5BEA19 /* FocusSession.swift */,
 				A3CC27CC5A9083A141B6C8C7 /* HeadControlPanel.swift */,
 				E1A39E92B5F6A76DBDDE8297 /* HeadMotion.swift */,
+				92081FBCA7C69D1F3A3DE44F /* HeadphoneRoute.swift */,
 				FC8D710B0764CB183415729B /* MacAudioRoute.swift */,
 				3EA64779B4E7DE1801B38517 /* MusicDesk.swift */,
 				B760D87CA19977FDB292F96D /* MusicShelf.swift */,
@@ -99,6 +104,7 @@
 				EBC8BEAE904A4CE14C285881 /* ParallelYou.swift */,
 				EDEF089F2243A547BE076448 /* SessionClock.swift */,
 				85977C9C1799C58FCAF1908C /* StudioTheme.swift */,
+				56CBC4203B6CDF3620563284 /* ThoughtEditor.swift */,
 				395A3CA92ED77385A5919BAD /* ThoughtVault.swift */,
 				FFDDDF248B1A745415BB2F8A /* VentureDesk.swift */,
 				D04920FD03A4B50ED48889D1 /* VentureLab.swift */,
@@ -240,6 +246,7 @@
 				09F5524345EB26FB6A1AD5A8 /* FocusSession.swift in Sources */,
 				2FE41587DB44D784ABCC2F30 /* HeadControlPanel.swift in Sources */,
 				DB07B26C8669C8CB1E4E26C2 /* HeadMotion.swift in Sources */,
+				6EA5B01C83B721BCDD7E5BFC /* HeadphoneRoute.swift in Sources */,
 				C2A5E2D970D2FBF60E164931 /* MacAudioRoute.swift in Sources */,
 				1A164203BA338AB3164B6A37 /* MusicDesk.swift in Sources */,
 				37526407B1EECCBDF4E05EDF /* MusicShelf.swift in Sources */,
@@ -250,6 +257,7 @@
 				EF98547FF753427FD389886C /* ParallelYou.swift in Sources */,
 				7B61C8DE4D34A463B0394178 /* SessionClock.swift in Sources */,
 				B2FE2C62736A330E1A1938FA /* StudioTheme.swift in Sources */,
+				363066DDB5FDB47BF9C73FC4 /* ThoughtEditor.swift in Sources */,
 				DBA87816C4276E85BE2FF6FE /* ThoughtVault.swift in Sources */,
 				2E0BF4F5E4FC0BBF0D256EFB /* VentureDesk.swift in Sources */,
 				0AA3FB3DF5E3631CE8AF4874 /* VentureLab.swift in Sources */,
@@ -281,14 +289,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Sources/Orbit.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.orbit.thoughtdesk.personal;
 				PRODUCT_NAME = Orbit;
 				SDKROOT = iphoneos;
@@ -364,14 +372,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Sources/Orbit.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.orbit.thoughtdesk.personal;
 				PRODUCT_NAME = Orbit;
 				SDKROOT = iphoneos;

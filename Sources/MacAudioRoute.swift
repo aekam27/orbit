@@ -8,8 +8,10 @@ enum MacAudioRoute {
     struct Snapshot: Equatable, Sendable {
         let deviceID: UInt32
         let name: String
-        let isHeadphones: Bool
+        let kind: Kind
     }
+
+    enum Kind: Equatable, Sendable { case headphones, bluetooth, blocked }
 
     static func current() -> Snapshot? {
         guard let device = uint32(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDefaultOutputDevice),
@@ -21,29 +23,29 @@ enum MacAudioRoute {
         let streams = uint32Array(device, kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeOutput)
         let terminals = streams.compactMap { uint32($0, kAudioStreamPropertyTerminalType) }
         let source = dataSourceName(device) ?? ""
-        return Snapshot(deviceID: device, name: name, isHeadphones: classify(
+        return Snapshot(deviceID: device, name: name, kind: classify(
             transport: transport, terminals: terminals, model: model,
             name: name, source: source
         ))
     }
 
-    /// Hardware terminal metadata survives a user renaming their AirPods. Some
-    /// drivers omit it; only physical transports with headphone clues fall back
-    /// to model/source/name. Bluetooth alone does not establish headphones.
-    static func classify(transport: UInt32, terminals: [UInt32], model: String, name: String, source: String) -> Bool {
+    /// Bluetooth speakers can report a headphone terminal on macOS. Never
+    /// grant access on Bluetooth metadata alone, even for a familiar name.
+    static func classify(transport: UInt32, terminals: [UInt32], model: String, name: String, source: String) -> Kind {
         let physical: Set<UInt32> = [kAudioDeviceTransportTypeBuiltIn, kAudioDeviceTransportTypeBluetooth,
                                     kAudioDeviceTransportTypeBluetoothLE, kAudioDeviceTransportTypeUSB]
-        guard physical.contains(transport) else { return false }
-        // Older built-in devices can expose a generic speaker terminal while
-        // their selected hardware data source is the wired headphone jack.
-        if transport == kAudioDeviceTransportTypeBuiltIn && source.localizedCaseInsensitiveContains("headphone") { return true }
+        guard physical.contains(transport) else { return .blocked }
+        // A wired jack can share a built-in speaker terminal.
+        if transport == kAudioDeviceTransportTypeBuiltIn && source.localizedCaseInsensitiveContains("headphone") { return .headphones }
         let speakers: Set<UInt32> = [kAudioStreamTerminalTypeSpeaker, kAudioStreamTerminalTypeLFESpeaker,
                                     kAudioStreamTerminalTypeReceiverSpeaker]
-        guard !terminals.contains(where: speakers.contains) else { return false }
-        if !terminals.isEmpty && terminals.allSatisfy({ $0 == kAudioStreamTerminalTypeHeadphones }) { return true }
+        guard !terminals.contains(where: speakers.contains) else { return .blocked }
+        if transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE {
+            return .bluetooth
+        }
+        if !terminals.isEmpty && terminals.allSatisfy({ $0 == kAudioStreamTerminalTypeHeadphones }) { return .headphones }
         let clues = [model, source, name].joined(separator: " ").lowercased()
-        return ["airpods", "headphone", "headset", "earbuds", "powerbeats",
-                "beats solo", "beats studio", "beats fit", "beats flex"].contains { clues.contains($0) }
+        return ["headphone", "headset", "earbuds"].contains { clues.contains($0) } ? .headphones : .blocked
     }
 
     private static func address(_ selector: AudioObjectPropertySelector, _ scope: AudioObjectPropertyScope) -> AudioObjectPropertyAddress {
@@ -103,6 +105,10 @@ enum MacAudioRoute {
     }
 }
 
+extension Notification.Name {
+    static let orbitMacOutputChanged = Notification.Name("OrbitMacOutputChanged")
+}
+
 /// Immediate default-output notifications plus a one-second fallback for a
 /// device whose jack/data source changes without changing its device ID.
 @MainActor
@@ -150,6 +156,7 @@ final class MacAudioRouteMonitor {
         let route = MacAudioRoute.current()
         guard route != lastRoute else { return }
         lastRoute = route
+        NotificationCenter.default.post(name: .orbitMacOutputChanged, object: nil)
         onChange()
     }
 }

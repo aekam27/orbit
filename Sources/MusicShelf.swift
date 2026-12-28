@@ -7,12 +7,19 @@ enum MusicSprintRules {
         let isMusic: Bool
     }
 
-    static func uniqueMusicIDs(_ candidates: [Candidate]) -> [UInt64] {
+    // Keep the index of the first eligible item, not the first occurrence
+    // of the ID. A non-song can share an ID with a later music item.
+    static func uniqueMusicIndices(_ candidates: [Candidate]) -> [Int] {
         var seen: Set<UInt64> = []
-        return candidates.compactMap { item in
-            guard item.isMusic, seen.insert(item.id).inserted else { return nil }
-            return item.id
+        return candidates.indices.filter { index in
+            let item = candidates[index]
+            return item.isMusic && seen.insert(item.id).inserted
         }
+    }
+
+    static func position(of id: UInt64, in queue: [UInt64]) -> String? {
+        guard let index = queue.firstIndex(of: id) else { return nil }
+        return "Song \(index + 1) of \(queue.count)"
     }
 
     static func validate(count: Int, available: Int) throws {
@@ -123,7 +130,11 @@ final class MusicShelf: ObservableObject {
     @Published private(set) var statusMessage: String?
     @Published private(set) var currentTitle = ""
     @Published private(set) var currentArtist = ""
-    @Published var selectedPlaylistID: String?
+    @Published private(set) var songProgress = ""
+    @Published private(set) var availableSongs = 0
+    @Published var selectedPlaylistID: String? {
+        didSet { refreshSongCount() }
+    }
     @Published var trackCount = 3
     @Published private(set) var needsAuthorization = MPMediaLibrary.authorizationStatus() != .authorized
     @Published private(set) var usesLocalLibrary = true
@@ -138,16 +149,47 @@ final class MusicShelf: ObservableObject {
     private var isPreparingPlayback = false
     private var sprintActive = false
     private var sprintHasPlayed = false
-    private var allowedSongIDs: Set<MPMediaEntityPersistentID> = []
+    private var queuedSongIDs: [MPMediaEntityPersistentID] = []
     private var canResumeSprint = false
 
     var canStart: Bool {
-        !isLoading && !needsAuthorization && [3, 5, 8].contains(trackCount)
+        !isLoading && !needsAuthorization && [3, 5, 8].contains(trackCount) && trackCount <= availableSongs
         && playlists.contains { $0.id.rawValue == selectedPlaylistID }
+    }
+
+    var lengthHint: String? {
+        guard selectedPlaylistID != nil else { return nil }
+        let summary = "\(availableSongs) unique \(availableSongs == 1 ? "song" : "songs")"
+        if availableSongs < 3 { return "\(summary). Choose a playlist with at least 3 songs." }
+        return trackCount > availableSongs ? "\(summary). Choose a shorter sprint." : summary
+    }
+
+    private func uniqueSongs(in playlist: MPMediaPlaylist) -> [MPMediaItem] {
+        let items = playlist.items
+        let indices = MusicSprintRules.uniqueMusicIndices(items.map {
+            .init(id: $0.persistentID, isMusic: $0.mediaType.contains(.music))
+        })
+        return indices.map { items[$0] }
+    }
+
+    private func refreshSongCount() {
+        guard let id = playlists.first(where: { $0.id.rawValue == selectedPlaylistID })?.id,
+              let playlist = libraryPlaylists[id] else { availableSongs = 0; return }
+        availableSongs = uniqueSongs(in: playlist).count
     }
 
     init() {
         // No player, library query, network request, or permission dialog is created here.
+        #if targetEnvironment(macCatalyst)
+        NotificationCenter.default.publisher(for: .orbitMacOutputChanged)
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isPlaying || self.isPreparingPlayback else { return }
+                    await self.pause()
+                    self.statusMessage = "Song Sprint paused because the Mac audio output changed."
+                }
+            }.store(in: &playerObservations)
+        #endif
         routeObservation = NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
             .compactMap { $0.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt }
             .sink { [weak self] raw in
@@ -189,7 +231,7 @@ final class MusicShelf: ObservableObject {
         }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         if !playlists.contains(where: { $0.id.rawValue == selectedPlaylistID }) {
             selectedPlaylistID = playlists.first?.id.rawValue
-        }
+        } else { refreshSongCount() }
         statusMessage = playlists.isEmpty
             ? "No playlists are available in this device's Music library. Open Music, add or sync a playlist to your library, then return and refresh."
             : "Connected to the Music library on this device. Choose a playlist to start."
@@ -213,19 +255,12 @@ final class MusicShelf: ObservableObject {
         defer { finishOperation(operation) }
         await cancelPendingPlayback()
         guard isCurrent(operation) else { return }
-        endCurrentSprint(clearLabels: true)
+        endCurrentSprint()
         do {
-            let items = playlist.items
-            // Cloud songs may not have a loaded duration yet. Music type and a stable ID
-            // are enough to let the system player determine their actual playability.
-            let uniqueIDs = MusicSprintRules.uniqueMusicIDs(items.map {
-                .init(id: $0.persistentID, isMusic: $0.mediaType.contains(.music))
-            })
-            try MusicSprintRules.validate(count: requestedCount, available: uniqueIDs.count)
-            let selectedIDs = Array(uniqueIDs.shuffled().prefix(requestedCount))
-            var byID: [UInt64: MPMediaItem] = [:]
-            for item in items where byID[item.persistentID] == nil { byID[item.persistentID] = item }
-            let selected = selectedIDs.compactMap { byID[$0] }
+            let songs = uniqueSongs(in: playlist)
+            availableSongs = songs.count
+            try MusicSprintRules.validate(count: requestedCount, available: songs.count)
+            let selected = Array(songs.shuffled().prefix(requestedCount))
             let musicPlayer = getPlayer()
             isPreparingPlayback = true
             musicPlayer.setQueue(with: MPMediaItemCollection(items: selected))
@@ -233,7 +268,8 @@ final class MusicShelf: ObservableObject {
             currentArtist = selected.first?.artist ?? ""
             musicPlayer.repeatMode = .none
             musicPlayer.shuffleMode = .off
-            allowedSongIDs = Set(selectedIDs)
+            queuedSongIDs = selected.map(\.persistentID)
+            songProgress = "Song 1 of \(queuedSongIDs.count)"
             sprintActive = true
             sprintHasPlayed = false
             canResumeSprint = true
@@ -243,7 +279,7 @@ final class MusicShelf: ObservableObject {
             synchronizePlayer()
         } catch {
             guard isCurrent(operation) else { return }
-            endCurrentSprint(clearLabels: true)
+            endCurrentSprint()
             statusMessage = playbackError(error, action: "start this Song Sprint")
         }
     }
@@ -293,7 +329,7 @@ final class MusicShelf: ObservableObject {
         defer { finishOperation(operation) }
         await cancelPendingPlayback()
         guard isCurrent(operation) else { return }
-        endCurrentSprint(clearLabels: true)
+        endCurrentSprint()
         statusMessage = nil
     }
 
@@ -384,13 +420,14 @@ final class MusicShelf: ObservableObject {
     private func synchronizePlayer() {
         guard sprintActive, let player else { return }
         if let item = player.nowPlayingItem {
-            guard allowedSongIDs.contains(item.persistentID) else {
+            guard let position = MusicSprintRules.position(of: item.persistentID, in: queuedSongIDs) else {
                 // Queue replacement can emit the previous song while the new queue prepares.
                 guard !isPreparingPlayback else { return }
-                endCurrentSprint(clearLabels: false)
+                endCurrentSprint()
                 statusMessage = "Song Sprint ended."
                 return
             }
+            songProgress = position
             currentTitle = item.title ?? "Untitled song"
             currentArtist = item.artist ?? ""
         }
@@ -407,24 +444,25 @@ final class MusicShelf: ObservableObject {
         case .stopped:
             isPlaying = false
             if sprintHasPlayed && !isPreparingPlayback {
-                sprintActive = false
-                canResumeSprint = false
+                endCurrentSprint()
                 statusMessage = "Song Sprint ended. Take a breath before the next one."
             }
         @unknown default: isPlaying = false
         }
     }
 
-    private func endCurrentSprint(clearLabels: Bool) {
+    private func endCurrentSprint() {
         sprintActive = false
         sprintHasPlayed = false
         canResumeSprint = false
         isPreparingPlayback = false
-        allowedSongIDs = []
+        queuedSongIDs = []
+        songProgress = ""
         player?.stop()
         player?.setQueue(with: MPMediaItemCollection(items: []))
         isPlaying = false
-        if clearLabels { currentTitle = ""; currentArtist = "" }
+        currentTitle = ""
+        currentArtist = ""
     }
 
     private func authorizationMessage(_ status: MPMediaLibraryAuthorizationStatus) -> String {

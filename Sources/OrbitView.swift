@@ -14,6 +14,7 @@ struct OrbitView: View {
     @State private var showText = false
     @State private var draft = ""
     @State private var pendingDelete: Thought?
+    @State private var editing: Thought?
     @State private var showKey = false
     @State private var showHeadSettings = false
     @State private var keyDraft = ""
@@ -44,6 +45,7 @@ struct OrbitView: View {
         }
         .tint(Studio.blue).foregroundStyle(Studio.ink).preferredColorScheme(.light)
         .sheet(isPresented: $showHelp) { helpSheet }
+        .sheet(item: $editing) { ThoughtEditor(thought: $0) }
         .sheet(isPresented: $showText) { textSheet }
         .sheet(isPresented: $showKey) { keySheet }
         .sheet(isPresented: $showHeadSettings) { HeadControlPanel() }
@@ -178,6 +180,7 @@ struct OrbitView: View {
                 }
             }
             motionControls
+            if motion.isEnabled { HeadphoneConfirmation() }
             if let message = vault.statusMessage {
                 messageBanner(message) { vault.dismissStatus() }
             }
@@ -323,6 +326,13 @@ struct OrbitView: View {
                             }
                         }.buttonStyle(.plain).accessibilityLabel("Play \(note.title)")
                         Menu {
+                            Button(note.audioFilename == nil ? "Edit thought" : "Edit recording") {
+                                audioActionID = UUID()
+                                motion.stop()
+                                vault.stopPlayback()
+                                vault.dismissStatus()
+                                editing = note
+                            }.disabled(vault.isRecording)
                             if note.audioFilename == nil {
                                 Button("Explore with Parallel You") { parallel.input = note.title; page = 3 }
                             }
@@ -386,6 +396,7 @@ struct OrbitView: View {
                 Slider(value: $focus.volume, in: 0...1).accessibilityLabel("Ambient sound level")
                 Image(systemName: "speaker.wave.3.fill").foregroundStyle(OrbitTheme.muted)
             }
+            HeadphoneConfirmation()
             Button {
                 if focus.isTestingSound { audioActionID = UUID(); focus.stopSoundCheck() }
                 else {
@@ -411,7 +422,7 @@ struct OrbitView: View {
                         .foregroundStyle(.white).background(OrbitTheme.accent, in: RoundedRectangle(cornerRadius: 8))
                 }.buttonStyle(.plain).accessibilityIdentifier("startFocus")
                 if focus.isActive { Button("End session") { audioActionID = UUID(); focus.end() }.font(.subheadline).foregroundStyle(OrbitTheme.muted).frame(minHeight: 44) }
-                Label(focus.headphonesConnected ? focus.routeName : "Connect your headphones to start", systemImage: "headphones")
+                Label(focus.headphonesConnected ? focus.routeName : (focus.headphoneRequest == nil ? "Connect your headphones to start" : "Confirm your headphones to start"), systemImage: "headphones")
                     .font(.caption).foregroundStyle(OrbitTheme.muted)
             }
             HStack {

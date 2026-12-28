@@ -49,6 +49,7 @@ struct MusicDesk: View {
                 playlistPicker
                 VStack(alignment: .leading, spacing: 12) {
                     caption("SET THE LENGTH")
+                    if let hint = music.lengthHint { Text(hint).font(.footnote).foregroundStyle(Studio.mute) }
                     HStack(spacing: 8) {
                         ForEach([3, 5, 8], id: \.self) { count in
                             Button { music.trackCount = count } label: {
@@ -59,6 +60,8 @@ struct MusicDesk: View {
                                     .foregroundStyle(music.trackCount == count ? .white : Studio.ink)
                                     .background(music.trackCount == count ? Studio.blue : Studio.panel, in: RoundedRectangle(cornerRadius: 8))
                             }.buttonStyle(.plain).accessibilityLabel("\(count) songs")
+                                .disabled(count > music.availableSongs)
+                                .opacity(count > music.availableSongs ? 0.45 : 1)
                                 .accessibilityAddTraits(music.trackCount == count ? .isSelected : [])
                         }
                     }
@@ -121,6 +124,7 @@ struct MusicDesk: View {
             }.frame(maxWidth: .infinity).padding(.vertical, 4).accessibilityHidden(true)
             if !music.currentTitle.isEmpty {
                 VStack(spacing: 6) {
+                    caption(music.songProgress.uppercased())
                     Text(music.currentTitle).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
                     if !music.currentArtist.isEmpty {
                         Text(music.currentArtist).font(.subheadline).foregroundStyle(Studio.mute).multilineTextAlignment(.center)

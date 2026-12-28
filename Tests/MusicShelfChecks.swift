@@ -11,10 +11,14 @@ struct MusicShelfChecks {
 
     static func main() async throws {
         let all = (0..<20).map { MusicSprintRules.Candidate(id: UInt64($0), isMusic: true) }
-        expect(MusicSprintRules.uniqueMusicIDs(all).count == 20, "all eligible songs survive")
+        expect(MusicSprintRules.uniqueMusicIndices(all).count == 20, "all eligible songs survive")
         let mixed = [MusicSprintRules.Candidate(id: 1, isMusic: false), .init(id: 1, isMusic: true), .init(id: 1, isMusic: true), .init(id: 2, isMusic: true), .init(id: 3, isMusic: false)]
-        expect(MusicSprintRules.uniqueMusicIDs(mixed) == [1, 2], "deduplicate music without excluding a song after nonmusic identity")
-        expect(MusicSprintRules.uniqueMusicIDs([]).isEmpty, "empty library")
+        expect(MusicSprintRules.uniqueMusicIndices(mixed) == [1, 3], "deduplicate music without excluding a song after nonmusic identity")
+        expect(MusicSprintRules.uniqueMusicIndices([]).isEmpty, "empty library")
+        expect(MusicSprintRules.position(of: 9, in: [9, 2, 5]) == "Song 1 of 3", "queue order")
+        expect(MusicSprintRules.position(of: 5, in: [9, 2, 5]) == "Song 3 of 3", "last song")
+        expect(MusicSprintRules.position(of: 4, in: [9, 2, 5]) == nil, "outside sprint")
+        expect(MusicSprintRules.position(of: 3, in: []) == nil, "empty sprint")
         for length in [3, 5, 8] {
             try MusicSprintRules.validate(count: length, available: length)
             expect(true, "exact queue count \(length)")

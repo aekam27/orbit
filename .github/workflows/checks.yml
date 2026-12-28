@@ -1,0 +1,28 @@
+name: Orbit checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run offline regressions
+        run: Scripts/check.sh
+      - name: Build iOS and Mac Catalyst
+        run: |
+          xcodebuild -version
+          xcodebuild -quiet -project Orbit.xcodeproj -scheme Orbit -configuration Release -destination 'generic/platform=iOS' -derivedDataPath work/ios CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -quiet -project Orbit.xcodeproj -scheme Orbit -configuration Release -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath work/mac CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) ORBIT_PORTABLE' build
+      - name: Decode the bundled audio on both platforms
+        run: xcrun swift Tests/AudioAssetsChecks.swift Sources/Audio work/ios/Build/Products/Release-iphoneos/Orbit.app work/mac/Build/Products/Release-maccatalyst/Orbit.app

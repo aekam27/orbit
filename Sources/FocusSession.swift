@@ -79,6 +79,7 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var phase: SessionPhase = .idle
     @Published private(set) var remainingSeconds: Int = 25 * 60
     @Published private(set) var routeName: String = "iPhone speaker"
+    @Published private(set) var headphoneRequest: HeadphonePolicy.Request?
     @Published private(set) var headphonesConnected: Bool = false
     @Published private(set) var todayMinutes: Int = 0
     @Published private(set) var completedSessions: Int = 0
@@ -172,7 +173,7 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
         #if targetEnvironment(macCatalyst)
         macRouteMonitor = MacAudioRouteMonitor { [weak self] in
             guard let self else { return }
-            self.refreshRoute()
+            self.refreshRoute(disconnected: true)
             let wasPlayingCue = self.chimePlayer != nil
             let wasTesting = self.isTestingSound
             self.stopChime()
@@ -201,7 +202,7 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
         refreshRoute()
         guard headphonesConnected else {
-            statusMessage = "Connect your AirPods or headphones and select them as the audio output."
+            statusMessage = confirmationHint ?? "Connect your AirPods or headphones and select them as the audio output."
             return
         }
         guard !isInterrupted else {
@@ -262,7 +263,7 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
         refreshRoute()
         guard headphonesConnected else {
-            statusMessage = "Select your headphones as the audio output before testing the sound."
+            statusMessage = confirmationHint ?? "Select your headphones as the audio output before testing the sound."
             return
         }
         guard volume > 0 else {
@@ -323,7 +324,7 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
         refreshRoute()
         guard headphonesConnected else {
-            statusMessage = "Reconnect your headphones before resuming."
+            statusMessage = confirmationHint ?? "Reconnect your headphones before resuming."
             return
         }
         guard !isInterrupted else {
@@ -467,18 +468,23 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
         ownsAudioSession = false
     }
 
-    private func refreshRoute() {
-        #if targetEnvironment(macCatalyst)
-        let output = MacAudioRoute.current()
-        let eligible = output?.isHeadphones == true
-        let displayName = output?.name ?? "No Mac audio output"
-        #else
-        let outputs = audioSession.currentRoute.outputs
-        let supported: Set<AVAudioSession.Port> = [.headphones, .bluetoothA2DP, .bluetoothHFP, .bluetoothLE]
-        let eligible = !outputs.isEmpty && outputs.allSatisfy { supported.contains($0.portType) }
-        let name = outputs.map(\.portName).joined(separator: ", ")
-        let displayName = name.isEmpty ? "No audio output" : name
-        #endif
+    private var confirmationHint: String? {
+        guard let request = headphoneRequest else { return nil }
+        return "Confirm that \(request.name) is a pair of headphones before playing audio."
+    }
+
+    func confirmHeadphones(_ request: HeadphonePolicy.Request) {
+        HeadphoneRoute.confirm(request)
+        refreshRoute()
+        statusMessage = headphonesConnected ? nil : "Audio output changed. Check your headphones again."
+    }
+
+    private func refreshRoute(disconnected: Bool = false) {
+        let (displayName, access) = HeadphoneRoute.read(disconnected: disconnected)
+        let eligible = access == .ready
+        let request: HeadphonePolicy.Request?
+        if case .ask(let pending) = access { request = pending } else { request = nil }
+        if headphoneRequest != request { headphoneRequest = request }
         if headphonesConnected != eligible {
             headphonesConnected = eligible
             updateRemoteAvailability()
@@ -499,8 +505,9 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
             let rawReason = (notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? NSNumber)?.uintValue
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.refreshRoute()
                 let oldDeviceLeft = rawReason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+                    || rawReason == AVAudioSession.RouteChangeReason.noSuitableRouteForCategory.rawValue
+                self.refreshRoute(disconnected: oldDeviceLeft)
                 if oldDeviceLeft || !self.headphonesConnected {
                     let wasPlayingCue = self.chimePlayer != nil
                     let wasTesting = self.isTestingSound
@@ -534,7 +541,7 @@ final class FocusSession: NSObject, ObservableObject, AVAudioPlayerDelegate {
                 let hadSession = self.isActive
                 self.end()
                 self.isInterrupted = false
-                self.refreshRoute()
+                self.refreshRoute(disconnected: true)
                 if hadSession { self.statusMessage = "The audio system restarted. Start a new session when you're ready." }
             }
         })

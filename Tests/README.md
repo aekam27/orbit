@@ -1,6 +1,6 @@
-# Orbit 1.3 offline checks
+# Orbit 1.4 tests
 
-Run these commands from the `Orbit-Source` directory on a Mac with Xcode's command-line tools installed. Build products, compiler caches, and test scratch storage stay under the local `work/checks` directory.
+From the repository root on a Mac with Xcode selected, run `Scripts/check.sh` to compile and execute all seven offline suites. Pass one or more built .app paths to check their audio too. The commands below run individual suites. Build products, compiler caches, and test scratch storage stay under the local `work/checks` directory.
 
 ```sh
 mkdir -p work/checks/modules work/checks/tmp
@@ -24,23 +24,32 @@ xcrun swiftc -module-cache-path work/checks/modules Sources/SessionClock.swift T
 
 Synthetic timestamps check countdown rounding, catching up after UI suspension, pause/resume idempotency, progress bounds, completion, reset, and backwards timestamps. The suite does not wait for real time or play audio.
 
-## Mac output classification — 11 checks
+## Headphone access — 16 checks
+
+```sh
+xcrun swiftc -module-cache-path work/checks/modules Sources/HeadphoneRoute.swift Tests/HeadphonePolicyChecks.swift -o work/checks/routes
+./work/checks/routes
+```
+
+Fixtures check wired, empty, ambiguous and mixed routes. Approval is tied to the device and a fresh request. An old button tap cannot approve a replacement device with the same name or a reconnection with the same ID.
+
+## Mac output classification — 13 checks
 
 ```sh
 xcrun swiftc -module-cache-path work/checks/modules Sources/MacAudioRoute.swift Tests/MacAudioRouteChecks.swift -o work/checks/mac-audio-route-checks
 ./work/checks/mac-audio-route-checks
 ```
 
-These pure classification fixtures cover Bluetooth and USB headphones, renamed AirPods, speaker rejection, wired headphone jacks, and virtual/aggregate outputs. The suite does not read or change the current audio output. It requires macOS and the CoreAudio framework.
+The fixtures cover Bluetooth confirmation, a speaker reporting a headphone terminal, USB headphones, explicit speaker rejection, wired jacks and virtual or aggregate outputs. The suite does not read or change the current audio output. It requires macOS and the CoreAudio framework.
 
-## Music playback rules — 30 checks
+## Music playback rules — 34 checks
 
 ```sh
 xcrun swiftc -module-cache-path work/checks/modules -D ORBIT_MUSIC_CHECKS Sources/MusicShelf.swift Tests/MusicShelfChecks.swift -o work/checks/music-shelf-checks
 ./work/checks/music-shelf-checks
 ```
 
-These check music-only deduplication, the supported 3/5/8-song queues, insufficient-song errors, delayed startup, playback deadlines, preparation errors, duplicate callbacks, cancellation, and late completion. They never request library access or play music. Both app editions use MPMediaLibrary and MediaPlayer for actual library access and playback; no MusicKit token service is required. Keep Orbit open for the sprint. Library authorization and subscribed streaming remain physical-device/account checks.
+These check the first eligible song index, queue position, music-only deduplication, the supported 3/5/8-song queues, insufficient-song errors, delayed startup, playback deadlines, preparation errors, duplicate callbacks, cancellation, and late completion. They never request library access or play music. Both app editions use MPMediaLibrary and MediaPlayer for actual library access and playback; no MusicKit token service is required. Keep Orbit open for the sprint. Library authorization and subscribed streaming remain physical-device/account checks.
 
 ## Audio resources — actual bundle checks
 
@@ -82,6 +91,26 @@ env TMPDIR="$PWD/work/checks/tmp" ./work/checks/venture-lab-checks
 ```
 
 The suite uses isolated scratch storage and synthetic responses. It makes no network calls and does not read or modify your API key. It covers request construction, strict response validation, errors, input limits, evidence validation, corruption preservation, history migration, switching sessions, and export attribution.
+
+## App diagnostics
+
+The installed Mac app accepts `--self-test`. Run the executable directly to see the result and exit status. The diagnostics use a temporary thought library, a synthetic recording marker, an isolated key sentinel and the four bundled WAVs. No microphone, paid request, playback or user library is involved.
+
+```sh
+/Applications/Orbit.app/Contents/MacOS/Orbit --self-test
+```
+
+## UI tests
+
+Use a fresh simulator with an empty library, a blank Lab brief, no API key and no headphones. The suite writes and removes test data and adjusts preferences. Run each device separately. Substitute the simulator name for your installed runtime.
+
+```sh
+xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -parallel-testing-enabled NO -derivedDataPath work/ui test
+```
+
+Repeat with an iPad destination. The suite checks the five workspaces, thought creation, editing and moving across launches, deletion, the timed-session speaker gate, saved sensitivity, Help, AI setup and keyboard editing in the Lab. The no-key tests never submit a request.
 
 ## Build and device limits
 

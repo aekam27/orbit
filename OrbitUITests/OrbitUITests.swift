@@ -8,12 +8,18 @@ final class OrbitUITests: XCTestCase {
     }
 
     @MainActor
-    func testTypedThoughtPersistsAndCanBeDeleted() throws {
+    func testDeskCreateEditMoveAndDeleteAcrossLaunches() throws {
         let app = XCUIApplication()
         let title = "Orbit UI thought \(UUID().uuidString.prefix(8))"
         var needsCleanup = false
         app.launch()
-        defer { if needsCleanup { removeTestThoughtIfPresent(title, in: app) } }
+        let edited = title + " revised"
+        defer {
+            if needsCleanup {
+                removeTestThoughtIfPresent(title, pocketID: "now", in: app)
+                removeTestThoughtIfPresent(edited, pocketID: "later", in: app)
+            }
+        }
 
         selectWorkspace("Desk", in: app)
         selectPocket("ideas", in: app)
@@ -47,13 +53,37 @@ final class OrbitUITests: XCTestCase {
         reveal(app.buttons["Play \(title)"], in: app)
         XCTAssertTrue(app.buttons["Play \(title)"].exists, "The thought should survive a full app relaunch.")
 
-        deleteThought(title, in: app)
-        XCTAssertFalse(app.buttons["Play \(title)"].exists, "Confirmed deletion should remove the thought.")
+        let options = app.buttons["Options for \(title)"]
+        reveal(options, in: app)
+        options.tap()
+        let edit = app.buttons["Edit thought"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        edit.tap()
+        let input = app.textViews["editThoughtText"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        app.segmentedControls["editPocket"].buttons["Later"].tap()
+        XCTAssertEqual(input.value as? String, title)
+        input.tap()
+        input.typeKey("a", modifierFlags: .command)
+        input.typeText(edited)
+        XCTAssertEqual(input.value as? String, edited)
+        app.buttons["saveRevision"].tap()
+        XCTAssertTrue(app.buttons["pocket-later"].isSelected)
+        reveal(app.buttons["Play \(edited)"], in: app)
         app.terminate()
         app.launch()
         selectWorkspace("Desk", in: app)
         selectPocket("now", in: app)
-        XCTAssertFalse(app.buttons["Play \(title)"].exists, "Deletion should also survive relaunch.")
+        XCTAssertFalse(app.buttons["Play \(title)"].exists)
+        selectPocket("later", in: app)
+        reveal(app.buttons["Play \(edited)"], in: app)
+        deleteThought(edited, in: app)
+        XCTAssertFalse(app.buttons["Play \(edited)"].exists, "Confirmed deletion should remove the thought.")
+        app.terminate()
+        app.launch()
+        selectWorkspace("Desk", in: app)
+        selectPocket("later", in: app)
+        XCTAssertFalse(app.buttons["Play \(edited)"].exists, "Deletion should also survive relaunch.")
         needsCleanup = false
     }
 
@@ -104,26 +134,42 @@ final class OrbitUITests: XCTestCase {
         let settings = app.buttons["Head movement settings"]
         reveal(settings, in: app)
         settings.tap()
+        // A preset can be partially exposed at the rounded bottom of the
+        // iPad sheet. Bring the entire settings section into view before tapping.
         let slider = app.sliders["headTurnThreshold"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        if !app.tabBars.firstMatch.exists {
+            app.scrollViews.containing(.slider, identifier: "headTurnThreshold").firstMatch.swipeUp()
+        }
         reveal(slider, in: app)
         XCTAssertTrue(slider.isHittable)
         let originalValue = (slider.value as? String ?? "25%").replacingOccurrences(of: "%", with: "")
         let originalPosition = min(1, max(0, (Double(originalValue) ?? 25) / 100))
         defer {
             reveal(app.sliders["headTurnThreshold"], in: app)
-            app.sliders["headTurnThreshold"].adjust(toNormalizedSliderPosition: originalPosition)
+            if originalPosition == 0.25 {
+                app.buttons["defaultAngle"].tap()
+            } else {
+                app.sliders["headTurnThreshold"].adjust(toNormalizedSliderPosition: originalPosition)
+            }
             app.buttons["Done"].tap()
         }
-        slider.adjust(toNormalizedSliderPosition: 0)
-        XCTAssertTrue(app.staticTexts["6°"].exists)
-        attachScreenshot("Orbit iPhone – Head movement settings", in: app)
+        let gentle = app.buttons["gentleAngle"]
+        reveal(gentle, in: app)
+        gentle.tap()
+        XCTAssertTrue(app.staticTexts["6°"].waitForExistence(timeout: 5))
+        attachScreenshot("Orbit – Head movement settings", in: app)
         app.buttons["Done"].tap()
         app.terminate()
         app.launch()
         selectWorkspace("Desk", in: app)
         reveal(app.buttons["Head movement settings"], in: app)
         app.buttons["Head movement settings"].tap()
-        reveal(app.sliders["headTurnThreshold"], in: app)
+        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        if !app.tabBars.firstMatch.exists {
+            app.scrollViews.containing(.slider, identifier: "headTurnThreshold").firstMatch.swipeUp()
+        }
+        reveal(slider, in: app)
         XCTAssertTrue(app.staticTexts["6°"].exists, "Head sensitivity must survive relaunch.")
         XCTAssertTrue(app.switches["reverseHeadTurns"].exists)
         XCTAssertTrue(app.switches["reverseHeadNod"].exists)
@@ -153,12 +199,11 @@ final class OrbitUITests: XCTestCase {
     func testIdleScreenshot() throws {
         let app = XCUIApplication()
         app.launch()
-        // Run this test on the root task's narrow iPhone simulator. Each capture
-        // is an untouched first screen; no permission or network button is tapped.
+        // Capture each workspace without requesting permissions or a network call.
         for title in ["Desk", "Drift", "Music", "Parallel", "Lab"] {
             selectWorkspace(title, in: app)
-            XCTAssertTrue(app.tabBars.buttons[title].isSelected)
-            attachScreenshot("Orbit iPhone – \(title) at rest", in: app)
+            XCTAssertTrue(workspaceButton(title, in: app).isSelected)
+            attachScreenshot("Orbit – \(title) at rest", in: app)
         }
     }
 
@@ -180,7 +225,7 @@ final class OrbitUITests: XCTestCase {
         XCTAssertTrue(keySheet.waitForExistence(timeout: 5))
         XCTAssertTrue(app.secureTextFields["ventureKeyField"].exists)
         XCTAssertFalse(app.buttons["Save key on this device"].isEnabled)
-        attachScreenshot("Orbit iPhone – Lab key sheet without a key", in: app)
+        attachScreenshot("Orbit – Lab key sheet without a key", in: app)
         keySheet.buttons["Done"].tap()
         XCTAssertFalse(keySheet.exists)
 
@@ -206,14 +251,14 @@ final class OrbitUITests: XCTestCase {
         profile.tap()
         profile.typeText(profileText)
         XCTAssertEqual(profile.value as? String, profileText)
-        attachScreenshot("Orbit iPhone – Lab profile with keyboard", in: app)
+        attachScreenshot("Orbit – Lab profile with keyboard", in: app)
         dismissKeyboardIfPresent(in: app)
 
         reveal(constraints, in: app)
         constraints.tap()
         constraints.typeText(constraintsText)
         XCTAssertEqual(constraints.value as? String, constraintsText)
-        attachScreenshot("Orbit iPhone – Lab constraints with keyboard", in: app)
+        attachScreenshot("Orbit – Lab constraints with keyboard", in: app)
         dismissKeyboardIfPresent(in: app)
         XCTAssertTrue(generation.waitForExistence(timeout: 5))
         XCTAssertFalse(generation.isEnabled, "A complete brief must still require a key. The test never taps Generate.")
@@ -224,9 +269,17 @@ final class OrbitUITests: XCTestCase {
     }
 
     @MainActor
+    private func workspaceButton(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        // On iPad the floating top strip exposes nested buttons, with no
+        // enclosing TabBar. Use the first exact label in that hierarchy.
+        if app.tabBars.firstMatch.exists { return app.tabBars.buttons[title] }
+        return app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+    }
+
+    @MainActor
     private func selectWorkspace(_ title: String, in app: XCUIApplication) {
         let tabTitle = title == "AI" ? "Parallel" : title
-        let button = app.tabBars.buttons[tabTitle]
+        let button = workspaceButton(tabTitle, in: app)
         XCTAssertTrue(button.waitForExistence(timeout: 5), "Missing workspace tab: \(tabTitle)")
         XCTAssertTrue(button.isHittable, "The workspace tab should remain reachable while content scrolls.")
         button.tap()
@@ -268,7 +321,7 @@ final class OrbitUITests: XCTestCase {
         // Relaunch dismisses sheets/keyboards and also verifies the persisted inputs.
         app.terminate()
         app.launch()
-        let tab = app.tabBars.buttons["Lab"]
+        let tab = workspaceButton("Lab", in: app)
         guard tab.waitForExistence(timeout: 5), tab.isHittable else { return false }
         tab.tap()
         let toggle = app.buttons["ventureBriefToggle"]
@@ -293,8 +346,8 @@ final class OrbitUITests: XCTestCase {
         }
         app.terminate()
         app.launch()
-        guard app.tabBars.buttons["Lab"].waitForExistence(timeout: 5) else { return false }
-        app.tabBars.buttons["Lab"].tap()
+        guard workspaceButton("Lab", in: app).waitForExistence(timeout: 5) else { return false }
+        workspaceButton("Lab", in: app).tap()
         return (app.textViews["ventureProfile"].value as? String ?? "").isEmpty
             && (app.textViews["ventureConstraints"].value as? String ?? "").isEmpty
     }
@@ -370,15 +423,15 @@ final class OrbitUITests: XCTestCase {
     }
 
     @MainActor
-    private func removeTestThoughtIfPresent(_ title: String, in app: XCUIApplication) {
+    private func removeTestThoughtIfPresent(_ title: String, pocketID: String, in app: XCUIApplication) {
         // Relaunch also gets out of any sheet left open by a failed assertion.
         // Only this run's unique note is eligible for removal.
         app.terminate()
         app.launch()
-        let desk = app.tabBars.buttons["Desk"]
+        let desk = workspaceButton("Desk", in: app)
         guard desk.waitForExistence(timeout: 5), desk.isHittable else { return }
         desk.tap()
-        let pocket = app.buttons["pocket-now"]
+        let pocket = app.buttons["pocket-\(pocketID)"]
         if pocket.exists {
             for _ in 0..<4 where !pocket.isHittable { app.scrollViews.firstMatch.swipeUp() }
             if pocket.isHittable { pocket.tap() }

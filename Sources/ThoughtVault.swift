@@ -85,6 +85,9 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
         super.init()
         prepareStorage()
         let center = NotificationCenter.default
+        #if targetEnvironment(macCatalyst)
+        center.addObserver(self, selector: #selector(macOutputChanged), name: .orbitMacOutputChanged, object: nil)
+        #endif
         center.addObserver(self, selector: #selector(audioInterrupted(_:)), name: AVAudioSession.interruptionNotification, object: nil)
         center.addObserver(self, selector: #selector(audioRouteChanged(_:)), name: AVAudioSession.routeChangeNotification, object: nil)
         center.addObserver(self, selector: #selector(mediaServicesReset), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
@@ -266,7 +269,7 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     func playLatestFromHeadControl() {
         permissionRequest = nil
         guard headphonesAreConnected else {
-            statusMessage = "Connect headphones to hear thoughts with head controls."
+            statusMessage = "Connect or confirm your headphones to hear thoughts with head controls."
             return
         }
         guard let latest = thoughts(in: selectedPocket).first else {
@@ -277,20 +280,22 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     }
 
     private var headphonesAreConnected: Bool {
-        #if targetEnvironment(macCatalyst)
-        return MacAudioRoute.current()?.isHeadphones == true
-        #else
-        AVAudioSession.sharedInstance().currentRoute.outputs.contains {
-            [.headphones, .bluetoothA2DP, .bluetoothHFP, .bluetoothLE].contains($0.portType)
-        }
-        #endif
+        HeadphoneRoute.read().access == .ready
     }
+
+    #if targetEnvironment(macCatalyst)
+    @objc private func macOutputChanged() {
+        guard isPlaying || isHeadphoneAnnouncement else { return }
+        stopPlayback()
+        statusMessage = "Playback stopped because the Mac audio output changed."
+    }
+    #endif
 
     private func announceInHeadphones(_ message: String) {
         guard !isRecording else { return }
         permissionRequest = nil
         guard headphonesAreConnected else {
-            statusMessage = "Connect headphones to hear pocket announcements."
+            statusMessage = "Connect or confirm your headphones to hear pocket announcements."
             return
         }
         stopPlayback()
@@ -345,6 +350,26 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
         guard saveIndex(updated) else { return false }
         thoughts = updated
         statusMessage = "Saved to \(thought.pocket.title)."
+        return true
+    }
+
+    /// Update the index atomically. A move never renames or rewrites an audio file.
+    func revise(_ original: Thought, title: String, pocket: ThoughtPocket) -> Bool {
+        let cleaned = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { statusMessage = "Enter a thought or recording title."; return false }
+        guard storageReady, let index = thoughts.firstIndex(where: { $0.id == original.id }),
+              thoughts[index].title == original.title, thoughts[index].pocket == original.pocket else {
+            statusMessage = "This thought has changed or was removed. Close the editor and reopen it."
+            return false
+        }
+        var updated = thoughts
+        updated[index].pocket = pocket
+        updated[index].title = cleaned
+        guard saveIndex(updated) else { return false }
+        if playingID == original.id { stopPlayback() }
+        thoughts = updated
+        selectedPocket = pocket
+        statusMessage = "Saved to \(pocket.title)."
         return true
     }
 
@@ -470,7 +495,6 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
         #endif
     }
 
-    #if DEBUG
     /// Exercises only a new temporary library. It does not access the user's notes or audio APIs.
     static func persistenceSelfCheck() -> String {
         let manager = FileManager.default
@@ -491,15 +515,52 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
                   restored.audioFilename == nil, restored.duration == 0 else {
                 throw PersistenceCheckFailure.failed("saved text, pocket, and date reload")
             }
-            second.delete(restored)
-            guard second.thoughts.isEmpty, second.statusMessage == nil else {
+            guard !second.revise(restored, title: "  ", pocket: .now),
+                  second.revise(restored, title: "  A revised idea  ", pocket: .later),
+                  !second.revise(restored, title: "Stale edit", pocket: .ideas) else {
+                throw PersistenceCheckFailure.failed("edit validation")
+            }
+            let revised = ThoughtVault(storageOverride: directory)
+            guard let moved = revised.thoughts.first, moved.id == restored.id, moved.pocket == .later,
+                  moved.createdAt == restored.createdAt, moved.title == "A revised idea",
+                  revised.thoughts(in: .ideas).isEmpty else {
+                throw PersistenceCheckFailure.failed("edit and move reload")
+            }
+            revised.delete(moved)
+            guard revised.thoughts.isEmpty, revised.statusMessage == nil else {
                 throw PersistenceCheckFailure.failed("delete")
             }
             let third = ThoughtVault(storageOverride: directory)
             guard third.storageReady, third.thoughts.isEmpty else {
                 throw PersistenceCheckFailure.failed("empty library reload")
             }
-            result = "PASS ThoughtVault persistence: save, reload, delete, and reload verified."
+            // A synthetic file tests index operations without using the microphone.
+            let recording = Thought(id: UUID(), pocket: .now, title: "Voice", createdAt: Date(),
+                                    duration: 3, audioFilename: "fixture.m4a")
+            let audio = directory.appendingPathComponent("fixture.m4a")
+            let marker = Data("Orbit marker".utf8)
+            try marker.write(to: audio)
+            guard third.saveIndex([recording]) else { throw PersistenceCheckFailure.failed("recording setup") }
+            let voice = ThoughtVault(storageOverride: directory)
+            guard voice.revise(recording, title: "Interview", pocket: .ideas) else {
+                throw PersistenceCheckFailure.failed("recording rename")
+            }
+            let check = ThoughtVault(storageOverride: directory)
+            guard let saved = check.thoughts.first, saved.id == recording.id, saved.title == "Interview",
+                  saved.pocket == .ideas, saved.duration == 3, check.fileURL(for: saved) == audio,
+                  try Data(contentsOf: audio) == marker else { throw PersistenceCheckFailure.failed("recording preservation") }
+            check.delete(saved)
+            guard !manager.fileExists(atPath: audio.path), check.thoughts.isEmpty else {
+                throw PersistenceCheckFailure.failed("recording deletion")
+            }
+            let corrupt = Data("malformed index".utf8)
+            let index = directory.appendingPathComponent("thoughts.json")
+            try corrupt.write(to: index, options: .atomic)
+            let damaged = ThoughtVault(storageOverride: directory)
+            guard !damaged.storageReady, !damaged.addText("Do not overwrite"), try Data(contentsOf: index) == corrupt else {
+                throw PersistenceCheckFailure.failed("damaged index protection")
+            }
+            result = "PASS ThoughtVault save, edit, move, reload, recording preservation, deletion and damaged index protection"
         } catch let PersistenceCheckFailure.failed(step) {
             result = "FAIL ThoughtVault persistence: \(step)."
         } catch {
@@ -514,7 +575,6 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     }
 
     private enum PersistenceCheckFailure: Error { case failed(String) }
-    #endif
 
     private func isSafeAudioFilename(_ filename: String) -> Bool {
         !filename.isEmpty && filename == (filename as NSString).lastPathComponent && filename.hasSuffix(".m4a") && !filename.contains("\\")
@@ -555,7 +615,7 @@ final class ThoughtVault: NSObject, ObservableObject, AVAudioRecorderDelegate, A
 
     private func handleRouteChange(_ raw: UInt) {
         guard let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else { return }
-        if isHeadphoneAnnouncement && !headphonesAreConnected {
+        if isHeadphoneAnnouncement && (!headphonesAreConnected || reason == .oldDeviceUnavailable || reason == .noSuitableRouteForCategory) {
             stopPlayback()
             statusMessage = "Headphones disconnected. Playback stopped."
         }
