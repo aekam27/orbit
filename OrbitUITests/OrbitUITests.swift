@@ -13,11 +13,11 @@ final class OrbitUITests: XCTestCase {
         let title = "Orbit UI thought \(UUID().uuidString.prefix(8))"
         var needsCleanup = false
         app.launch()
-        let edited = title + " revised"
+        var edited = ""
         defer {
             if needsCleanup {
                 removeTestThoughtIfPresent(title, pocketID: "now", in: app)
-                removeTestThoughtIfPresent(edited, pocketID: "later", in: app)
+                if !edited.isEmpty { removeTestThoughtIfPresent(edited, pocketID: "later", in: app) }
             }
         }
 
@@ -64,9 +64,14 @@ final class OrbitUITests: XCTestCase {
         app.segmentedControls["editPocket"].buttons["Later"].tap()
         XCTAssertEqual(input.value as? String, title)
         input.tap()
-        input.typeKey("a", modifierFlags: .command)
-        input.typeText(edited)
-        XCTAssertEqual(input.value as? String, edited)
+        // The insertion point depends on the editor size and keyboard. Verify
+        // exactly one insertion and retain the exact result for the relaunch.
+        let marker = "[2]"
+        input.typeText(marker)
+        let changed = try XCTUnwrap(input.value as? String)
+        XCTAssertEqual(changed.count, title.count + marker.count)
+        XCTAssertEqual(changed.replacingOccurrences(of: marker, with: ""), title)
+        edited = changed
         app.buttons["saveRevision"].tap()
         XCTAssertTrue(app.buttons["pocket-later"].isSelected)
         reveal(app.buttons["Play \(edited)"], in: app)
